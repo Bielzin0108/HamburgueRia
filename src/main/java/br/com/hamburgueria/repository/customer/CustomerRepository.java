@@ -7,60 +7,54 @@ import br.com.hamburgueria.model.enums.TypeCustomer;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.UUID;
 
 public class CustomerRepository {
 
-    public void createCustomer(Customer customer) {
-        String SQL = "INSERT INTO CUSTOMER (NAME, EMAIL, PASSWORD, TYPE) VALUES (?, ?, ?, ?)";
+    // Retorna false quando já existe um cliente com o mesmo e-mail
+    public boolean createCustomer(Customer customer) {
+        String SQL = "INSERT INTO CUSTOMER (NAME, EMAIL, PASSWORD, TYPE) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING";
 
-        try {
-            Connection con = ConnectionPoolConfig.getConnection();
-            PreparedStatement preparedStatement = con.prepareStatement(SQL);
+        try (Connection con = ConnectionPoolConfig.getConnection();
+             PreparedStatement preparedStatement = con.prepareStatement(SQL)) {
             preparedStatement.setString(1, customer.getName());
             preparedStatement.setString(2, customer.getEmail());
             preparedStatement.setString(3, customer.getPassword());
             preparedStatement.setString(4, customer.getType().toString());
-            preparedStatement.execute();
-
-            con.close();
-
-        } catch (Exception e) {
-            System.out.println("A criação do customer não deu certo!");
+            return preparedStatement.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new RuntimeException("Não foi possível criar o cliente", e);
         }
-
     }
 
-
-    // Esse método verifica se o cliente existe com base no e-mail para obter a senha criptografada que está no BD
+    // Busca o cliente pelo e-mail para obter a senha criptografada que está no BD
     public Customer findCustomerByEmail(String email) {
-        String SQL = "SELECT * FROM CUSTOMER WHERE EMAIL = ?";
-        Customer customer = null;
+        return find("SELECT * FROM CUSTOMER WHERE EMAIL = ?", email);
+    }
 
-        try {
-            Connection con = ConnectionPoolConfig.getConnection();
-            PreparedStatement preparedStatement = con.prepareStatement(SQL);
-            preparedStatement.setString(1, email);
-            ResultSet rs = preparedStatement.executeQuery();
+    public Customer findCustomerById(UUID id) {
+        return find("SELECT * FROM CUSTOMER WHERE ID = ?", id);
+    }
 
-
-            // Verifica se há resultados na consulta SQL. Se houver, pega esses resultados para criar o objeto customer.
-            // Se não houver resultados, retorna null, indicando que nenhum cliente foi encontrado
-            if (rs.next()) {
-                String name = rs.getString("NAME");
-                String password = rs.getString("PASSWORD");
-                TypeCustomer type = TypeCustomer.valueOf(rs.getString("TYPE"));
-                UUID id = UUID.fromString(rs.getObject("ID").toString());
-                customer = new Customer(name, email, password, type, id);
+    // Retorna null quando nenhum cliente é encontrado
+    private Customer find(String sql, Object param) {
+        try (Connection con = ConnectionPoolConfig.getConnection();
+             PreparedStatement preparedStatement = con.prepareStatement(sql)) {
+            preparedStatement.setObject(1, param);
+            try (ResultSet rs = preparedStatement.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                return new Customer(
+                        rs.getString("NAME"),
+                        rs.getString("EMAIL"),
+                        rs.getString("PASSWORD"),
+                        TypeCustomer.valueOf(rs.getString("TYPE")),
+                        rs.getObject("ID", UUID.class));
             }
-
-            con.close();
-
-        } catch (Exception e) {
-            System.out.println("A busca do cliente não deu certo!");
+        } catch (SQLException e) {
+            throw new RuntimeException("Não foi possível buscar o cliente", e);
         }
-
-        return customer;
-
     }
 }

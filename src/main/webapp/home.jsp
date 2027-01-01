@@ -1,3 +1,4 @@
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%--
   Created by IntelliJ IDEA.
   User: pedro
@@ -7,7 +8,6 @@
 --%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <head>
     <title>Home</title>
     <link rel="stylesheet" href="css/home.css">
@@ -21,14 +21,15 @@
         <div class="options-container">
             <a href="home?type=BURGERS">Início</a>
             <a href="home?type=BURGERS">Cardápio</a>
-            <a href="about.jsp">Quem somos</a>
-            <a href="">
+            <a href="/about">Quem somos</a>
+                
                 <c:set var="user" value="${sessionScope.user}" />
                 <c:choose>
                     <c:when test="${user != null}">
                         <a href="/cart">
                             <img src="img/shopping-cart%20(2).png" alt="Imagem do carrinho de compras">
                         </a>
+                            <a href="/logout">Sair</a>
                     </c:when>
                     <c:otherwise>
                         <a href="/login">
@@ -38,7 +39,6 @@
                         </a>
                     </c:otherwise>
                 </c:choose>
-            </a>
 
         </div>
     </div>
@@ -79,7 +79,7 @@
                 <form action="/product" method="get" class="burger-form">
                     <input name="id" type="hidden" value="${product.id}">
                     <div class="burger-item" onclick="this.parentNode.submit();">
-                        <img src="${product.url}" alt="${product.name}">
+                        <img src="${product.url}" alt="${product.name}" title="${product.name}">
                     </div>
                 </form>
             </c:forEach>
@@ -91,9 +91,9 @@
         <div class="inst-col">
             <span class="inst-title">INSTITUCIONAL</span>
             <ul>
-                <li><a href="about.jsp">Quem Somos</a></li>
+                <li><a href="/about">Quem Somos</a></li>
                 <li><a href="home?type=BURGERS">Cardápio</a></li>
-                <li>Fazer Login</li>
+                <li><a href="/login">Fazer Login</a></li>
             </ul>
         </div>
         <div class="inst-col">

@@ -1,3 +1,4 @@
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%--
   Created by IntelliJ IDEA.
   User: pedro
@@ -12,7 +13,6 @@
     <link rel="stylesheet" href="css/cadastro.css">
     <link href="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet"/>
 </head>
-</head>
 <body>
 
 <div class="container">
@@ -20,6 +20,9 @@
         <div class="logo">
             <h1>Cadastre-se!</h1>
         </div>
+        <c:if test="${not empty successMessage}"><p role="status" style="color:#1b7f3b;margin-left:84px"><c:out value="${successMessage}"/></p></c:if>
+        <c:if test="${not empty errorMessage}"><p role="alert" style="color:#c0262d;margin-left:84px"><c:out value="${errorMessage}"/></p></c:if>
+        <p style="margin-left:84px;font-size:14px">Projeto acadêmico de demonstração: não use dados reais.</p>
         <form id="form" action="/cadastro" method="post">
             <div class="input-group">
                 <label for="nome">Nome</label>
@@ -83,7 +86,9 @@
         emailValidate();
         mainPasswordValidate();
         comparePassword();
-
+        if (document.querySelector('.inputs.error')) {
+            event.preventDefault();
+        }
     });
 
     function setError(index) {
