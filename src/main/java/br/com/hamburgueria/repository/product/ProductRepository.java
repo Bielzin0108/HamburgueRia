@@ -16,7 +16,7 @@ public class ProductRepository {
 
     public List<Product> findProductsByType(String type) {
 
-        String SQL = "SELECT * FROM  PRODUCT WHERE TYPE = ?";
+        String SQL = "SELECT * FROM PRODUCT WHERE TYPE = ? ORDER BY NAME";
 
         List<Product> products = null;
         try {

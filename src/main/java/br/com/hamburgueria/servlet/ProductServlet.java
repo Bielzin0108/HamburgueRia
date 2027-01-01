@@ -17,10 +17,17 @@ public class ProductServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        UUID id = UUID.fromString(req.getParameter("id"));
-
         // Buscar o produto no repositório
-        Product product = new ProductRepository().findProductById(id);
+        Product product;
+        try {
+            product = new ProductRepository().findProductById(UUID.fromString(String.valueOf(req.getParameter("id"))));
+        } catch (IllegalArgumentException e) {
+            product = null;
+        }
+        if (product == null) {
+            resp.sendRedirect("/home");
+            return;
+        }
 
         // Adicionar o produto ao request
         req.setAttribute("product", product);

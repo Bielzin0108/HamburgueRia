@@ -13,7 +13,6 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.security.NoSuchAlgorithmException;
 
 @WebServlet("/cadastro")
 public class CadastroServlet extends HttpServlet {
@@ -34,33 +33,28 @@ public class CadastroServlet extends HttpServlet {
 
         String confirmar_senha = req.getParameter("confirmar-senha");
 
-        String senhaCriptografada = null;
-        try {
-            senhaCriptografada = Criptografia.converterParaMD5(senha);
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
+
+        if (nome == null || nome.trim().length() < 3 || email == null || !email.contains("@")
+                || senha == null || senha.length() < 8) {
+            fail(req, resp, "Preencha todos os campos. A senha precisa de pelo menos 8 caracteres.");
+            return;
+        }
+        if (!senha.equals(confirmar_senha)) {
+            fail(req, resp, "As senhas não são iguais!");
+            return;
         }
 
-        boolean confirmPassword = senha.equalsIgnoreCase(confirmar_senha);
-
-        if (confirmPassword) {
-            try {
-                Customer customer = new Customer(nome, email, senhaCriptografada, TypeCustomer.CLIENTE);
-                new CustomerRepository().createCustomer(customer);
-                req.getSession().setAttribute("successMessage", "O usuário foi cadastrado com sucesso!");
-                resp.sendRedirect("/login");
-                return;
-
-
-            } catch (Exception e) {
-                req.setAttribute("fail", "Não foi possível realizar o cadastro!");
-                req.getRequestDispatcher("cadastro.jsp").forward(req, resp);
-                return;
-            }
-
+        Customer customer = new Customer(nome.trim(), email.trim(), Criptografia.gerarHash(senha), TypeCustomer.CLIENTE);
+        if (!new CustomerRepository().createCustomer(customer)) {
+            fail(req, resp, "Já existe uma conta com esse e-mail.");
+            return;
         }
-        req.setAttribute("failpassword", "As senhas não são iguais!");
+        req.getSession().setAttribute("successMessage", "O usuário foi cadastrado com sucesso!");
+        resp.sendRedirect("/login");
+    }
+
+    private void fail(HttpServletRequest req, HttpServletResponse resp, String message) throws ServletException, IOException {
+        req.setAttribute("errorMessage", message);
         req.getRequestDispatcher("cadastro.jsp").forward(req, resp);
-
     }
 }

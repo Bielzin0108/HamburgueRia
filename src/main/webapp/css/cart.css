@@ -94,7 +94,7 @@ body {
     gap: 30px;
     font-family: "InriaSans Regular";
     margin-left: 36px;
-    height: 520px;
+    max-height: 520px;
 }
 
 .prod-row {
@@ -281,3 +281,28 @@ body {
     text-align: center;
 }
 
+.cart-message {
+    font-family: "InriaSans Bold";
+    color: #1B7F3B;
+}
+
+.cart-message.error {
+    color: #C0262D;
+}
+
+.remove-item {
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.new-address {
+    align-self: flex-start;
+}
+
+.new-address input {
+    height: 36px;
+    border: 1px solid #A6A6A6;
+    border-radius: 6px;
+    padding: 0 12px;
+}

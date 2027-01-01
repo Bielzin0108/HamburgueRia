@@ -1,3 +1,6 @@
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<fmt:setLocale value="pt_BR"/>
 <%@ page import="br.com.hamburgueria.model.Product" %><%--
   Created by IntelliJ IDEA.
   User: pedro
@@ -6,7 +9,6 @@
   To change this template use File | Settings | File Templates.
 --%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <html>
 <head>
     <title>Product</title>
@@ -21,14 +23,15 @@
         <div class="options-container">
             <a href="home?type=BURGERS">Início</a>
             <a href="home?type=BURGERS">Cardápio</a>
-            <a href="about.jsp">Quem somos</a>
-            <a href="">
+            <a href="/about">Quem somos</a>
+                
                 <c:set var="user" value="${sessionScope.user}" />
                 <c:choose>
                     <c:when test="${user != null}">
-                        <a href="cart.jsp">
+                        <a href="/cart">
                             <img src="img/shopping-cart%20(2).png" alt="Imagem do carrinho de compras">
                         </a>
+                            <a href="/logout">Sair</a>
                     </c:when>
                     <c:otherwise>
                         <a class="login-button" href="/login">
@@ -38,7 +41,6 @@
                         </a>
                     </c:otherwise>
                 </c:choose>
-            </a>
         </div>
     </div>
     <div class="header-image">
@@ -58,13 +60,12 @@
                 </h3>
                 <h2 class="name-product">${product.name}
                 </h2>
-                <h3 class="price-product">R$ ${product.price}
+                <h3 class="price-product">R$ <fmt:formatNumber value="${product.price}" minFractionDigits="2" maxFractionDigits="2"/>
                 </h3>
                 <p>${product.description}</p>
                 <form action="/customer-filter/order-product" method="post" >
-                <input class="quantity-form" name="quantity" type="text" placeholder="Qtd." required/>
+                <input class="quantity-form" name="quantity" type="number" min="1" max="50" placeholder="Qtd." required/>
                 <input name="product_id" type="hidden" value="${product.id}"/>
-                    <input name="price" type="hidden" value="${product.price}"/>
 
                 <button class="add-cart" type="submit">
                     Adicionar ao Carrinho
@@ -79,9 +80,9 @@
         <div class="inst-col">
             <span class="inst-title">INSTITUCIONAL</span>
             <ul>
-                <li><a href="about">Quem Somos</a></li>
+                <li><a href="/about">Quem Somos</a></li>
                 <li><a href="home?type=BURGERS">Cardápio</a></li>
-                <li>Fazer Login</li>
+                <li><a href="/login">Fazer Login</a></li>
             </ul>
         </div>
         <div class="inst-col">

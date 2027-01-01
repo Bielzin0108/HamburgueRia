@@ -1,3 +1,4 @@
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%--
   Created by IntelliJ IDEA.
   User: pedro
@@ -20,6 +21,8 @@
         <div class="logo">
             <h1>Boas-vindas!</h1>
         </div>
+        <c:if test="${not empty successMessage}"><p role="status" style="color:#1b7f3b;margin-left:84px"><c:out value="${successMessage}"/></p></c:if>
+        <c:if test="${not empty errorMessage}"><p role="alert" style="color:#c0262d;margin-left:84px"><c:out value="${errorMessage}"/></p></c:if>
         <form action="/login" method="post">
             <div class="input-group">
                 <label for="email">E-mail</label>
@@ -30,7 +33,7 @@
                 <input type="password" id="senha" name="senha" placeholder="Insira a senha" required/>
                 <span class="inline-text">
                     <span class="gray-text">ou </span>
-                    <span class="highlight-text">cadastre-se</span>
+                    <a class="highlight-text" href="/cadastro">cadastre-se</a>
                 </span>
             </div>
             <div class="input-group">
